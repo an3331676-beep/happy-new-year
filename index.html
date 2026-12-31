@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>童谣大小姐 - 生日快乐</title>
+    <style>
+        /* 
+           ========================================
+           1. 全局样式与变量 (多巴胺配色)
+           ========================================
+        */
+        :root {
+            --bg-color: #fff9f0;
+            --pink: #ff8c94;
+            --yellow: #ffcc5c;
+            --orange: #ffab73;
+            --mint: #96ceb4;
+            --text: #4a4a4a;
+            --font-main: "Inter", system-ui, -apple-system, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: var(--font-main);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* 
+           ========================================
+           2. 惊喜开场 (Entrance)
+           ========================================
+        */
+        #entrance {
+            position: fixed;
+            inset: 0;
+            background: #171717;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease;
+        }
+
+        .detecting {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            letter-spacing: 0.2rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+        .gift-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gift-btn:hover { transform: scale(1.1) rotate(5deg); }
+        .gift-btn svg { width: 100px; height: 100px; fill: var(--pink); }
+
+        /* 
+           ========================================
+           3. 庆生主视觉 (Hero)
+           ========================================
+        */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: var(--pink);
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
+
+        .hero h1 span { color: var(--orange); }
+
+        .hero p {
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            color: var(--orange);
+            font-weight: 500;
+        }
+
+        .balloon {
+            position: absolute;
+            font-size: 2.5rem;
+            bottom: -5rem;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.4;
+            animation: floatUp var(--duration) linear infinite;
+            left: var(--left);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-120vh) rotate(360deg); }
+        }
+
+        /* 
+           ========================================
+           4. 计时器 (Timer)
+           ========================================
+        */
+        .section { padding: 6rem 1.5rem; }
+        .timer-card {
+            max-width: 40rem;
+            margin: 0 auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 2.5rem;
+            border: 4px dashed var(--yellow);
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .days-num {
+            display: block;
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: 900;
+            color: var(--pink);
+            margin: 1.5rem 0;
+        }
+
+        /* 
+           ========================================
+           5. 翻转卡片 (Cards)
+           ========================================
+        */
+        .cards-grid {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            width: 280px;
+            height: 380px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .card-front { background: white; border: 1px solid #f0f0f0; }
+        .card-front svg { width: 50px; height: 50px; margin-bottom: 1.5rem; }
+        
+        .card-back {
+            transform: rotateY(180deg);
+            color: white;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .card-1 .card-back { background: var(--orange); }
+        .card-2 .card-back { background: var(--yellow); color: var(--text); }
+        .card-3 .card-back { background: var(--mint); }
+
+        /* 
+           ========================================
+           6. 信件 (Letter)
+           ========================================
+        */
+        .letter-paper {
+            max-width: 50rem;
+            margin: 0 auto;
+            background: #fdfcf0;
+            padding: 3rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+            position: relative;
+            min-height: 400px;
+        }
+
+        .letter-paper::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 2.5rem;
+            width: 2px; height: 100%;
+            background: rgba(255, 140, 148, 0.1);
+        }
+
+        #typewriter {
+            font-size: 1.15rem;
+            color: #444;
+            white-space: pre-wrap;
+            position: relative;
+        }
+
+        #typewriter::after {
+            content: '|';
+            color: var(--pink);
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* 
+           ========================================
+           7. 烟花 (Fireworks)
+           ========================================
+        */
+        #fireworks-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 10000;
+            display: none;
+        }
+
+        #fw-canvas { width: 100%; height: 100%; }
+
+        .close-fw {
+            position: absolute;
+            top: 2rem; right: 2rem;
+            color: rgba(255,255,255,0.5);
+            background: none; border: none;
+            cursor: pointer; font-size: 1rem;
+        }
+
+        /* 
+           ========================================
+           8. 逃跑按钮
+           ========================================
+        */
+        .egg-btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            background: var(--pink);
+            color: white;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 140, 148, 0.4);
+            transition: transform 0.2s;
+        }
+
+        footer { text-align: center; padding: 3rem; color: #ccc; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 惊喜开场 -->
+    <div id="entrance">
+        <div class="detecting">检测到一位超级有趣的灵魂正在靠近...</div>
+        <button class="gift-btn" onclick="startApp()">
+            <svg viewBox="0 0 24 24"><path d="M20 12V22H4V12M2 7H22V12H2V7M12 22V7M12 7L7.5 2C7.5 2 2 2 2 7.5C2 13 12 12 12 12M12 7L16.5 2C16.5 2 22 2 22 7.5C22 13 12 12 12 12"/></svg>
+        </button>
+    </div>
+
+    <!-- 2. 主视觉 -->
+    <section class="hero">
+        <h1>生日快乐！<span>童谣大小姐</span> 🎂</h1>
+        <p>愿你永远有趣，永远自由，永远被爱包围！</p>
+    </section>
+
+    <!-- 3. 计时器 -->
+    <section class="section">
+        <div class="timer-card">
+            <p>从 2025.09.09 初识到今天</p>
+            <p>这是我们做“神仙级好朋友”的第</p>
+            <span class="days-num" id="days-count">0</span>
+            <p>天啦！✨</p>
+        </div>
+    </section>
+
+    <!-- 4. 翻转卡片 -->
+    <section class="section" style="background: var(--bg-color)">
+        <div class="cards-grid">
+            <div class="card card-1" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#ffab73" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                        <h3>搞笑女/喜剧人担当</h3>
+                    </div>
+                    <div class="card-back"><p>每次和你在一起都笑到肚子痛，感谢你为我提供的快乐情绪价值！你就是我的开心果~</p></div>
+                </div>
+            </div>
+            <div class="card card-2" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#ffcc5c" stroke-width="2"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                        <h3>神仙级好脾气</h3>
+                    </div>
+                    <div class="card-back"><p>超级好相处，和你呆在一起就是最放松的状态。感觉空气都变甜了~</p></div>
+                </div>
+            </div>
+            <div class="card card-3" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#96ceb4" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>
+                        <h3>我的专属树洞</h3>
+                    </div>
+                    <div class="card-back"><p>谢谢你在生活和情感上给我的那些帮助，一直兜着我。有你这个朋友，真好！</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 信件 -->
+    <section class="section" style="background: white">
+        <div class="letter-paper">
+            <div id="typewriter"></div>
+        </div>
+    </section>
+
+    <!-- 6. 彩蛋按钮 -->
+    <section class="section" style="text-align: center">
+        <h2 style="margin-bottom: 2rem; color: var(--orange)">最后还有一个小惊喜...</h2>
+        <div style="height: 100px; display: flex; justify-content: center; align-items: center;">
+            <button id="run-btn" class="egg-btn">点击获取神秘生日礼物</button>
+        </div>
+    </section>
+
+    <!-- 7. 烟花遮罩 -->
+    <div id="fireworks-overlay">
+        <canvas id="fw-canvas"></canvas>
+        <button class="close-fw" onclick="closeFireworks()">关闭</button>
+    </div>
+
+    <footer>Made with ❤️ for 童谣大小姐 | 2026.04.07</footer>
+
+    <script>
+        // --- 核心配置 ---
+        const CONFIG = {
+            startDate: '2025-09-09',
+            letter: `嘿，今天是你破壳的日子... 🎂\n\n写这段话的时候，脑子里全是我们认识以来的画面。从2025年9月那个秋天开始，好像生活突然就多了一个超大功率的快乐发射源。\n\n真的很感谢你。感谢你的幽默，让那些丧丧的时刻都变得好过；感谢你的随和，让我可以毫无顾忌地做自己；更感谢你像树洞一样，听我碎碎念，在生活和情感上给了我那么大的支持。\n\n在这个属于你的日子里，不求你大富大贵，只愿你每天都能发自内心地大笑，愿你遇到的所有温柔都是你应得的。\n\n生日快乐，我最神仙的朋友！✨`
+        };
+
+        // --- 1. 启动逻辑 ---
+        function startApp() {
+            document.getElementById('entrance').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('entrance').style.display = 'none';
+                startTimer();
+                startTypewriter();
+                createBalloons();
+            }, 800);
+        }
+
+        // --- 2. 计时器逻辑 ---
+        function startTimer() {
+            const start = new Date(CONFIG.startDate);
+            const today = new Date();
+            const diff = Math.ceil(Math.abs(today - start) / (1000 * 60 * 60 * 24));
+            const el = document.getElementById('days-count');
+            let curr = 0;
+            const step = Math.ceil(diff / 50);
+            const int = setInterval(() => {
+                curr += step;
+                if (curr >= diff) { el.innerText = diff; clearInterval(int); }
+                else el.innerText = curr;
+            }, 30);
+        }
+
+        // --- 3. 气球背景 ---
+        function createBalloons() {
+            const hero = document.querySelector('.hero');
+            const emojis = ['🎈', '✨', '💖', '🍭', '🌸', '⭐'];
+            for (let i = 0; i < 15; i++) {
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.innerText = emojis[i % emojis.length];
+                b.style.setProperty('--left', Math.random() * 100 + 'vw');
+                b.style.setProperty('--duration', (Math.random() * 5 + 8) + 's');
+                b.style.animationDelay = (Math.random() * 5) + 's';
+                hero.appendChild(b);
+            }
+        }
+
+        // --- 4. 打字机 ---
+        let charIdx = 0;
+        function startTypewriter() {
+            const el = document.getElementById('typewriter');
+            if (charIdx < CONFIG.letter.length) {
+                el.innerText += CONFIG.letter[charIdx++];
+                setTimeout(startTypewriter, 80);
+            }
+        }
+
+        // --- 5. 逃跑按钮 ---
+        const runBtn = document.getElementById('run-btn');
+        let eggCount = 0;
+        runBtn.onmouseover = runBtn.ontouchstart = () => {
+            if (eggCount < 3) {
+                const x = (Math.random() - 0.5) * 300;
+                const y = (Math.random() - 0.5) * 150;
+                runBtn.style.transform = `translate(${x}px, ${y}px)`;
+                eggCount++;
+                if (eggCount === 1) runBtn.innerText = "哎呀，没点着~";
+                if (eggCount === 2) runBtn.innerText = "再试一次？";
+                if (eggCount === 3) runBtn.innerText = "好啦，不跑了";
+            }
+        };
+        runBtn.onclick = () => { if (eggCount >= 3) showFireworks(); };
+
+        // --- 6. 烟花引擎 (原生 Canvas) ---
+        const canvas = document.getElementById('fw-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [], fireworks = [], textParticles = [], phase = 'random', timer = 0;
+        const dopColors = ['#ff8c94', '#ffcc5c', '#ffab73', '#96ceb4', '#ffffff'];
+
+        function showFireworks() {
+            document.getElementById('fireworks-overlay').style.display = 'block';
+            resize();
+            animate();
+        }
+
+        function closeFireworks() {
+            document.getElementById('fireworks-overlay').style.display = 'none';
+            phase = 'random'; timer = 0; particles = []; fireworks = []; textParticles = [];
+        }
+
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize;
+
+        class Particle {
+            constructor(x, y, color, vx, vy) {
+                this.x = x; this.y = y; this.color = color;
+                this.vx = vx || (Math.random() - 0.5) * 8;
+                this.vy = vy || (Math.random() - 0.5) * 8;
+                this.life = 1; this.size = Math.random() * 3 + 1;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                this.vy += 0.1; this.vx *= 0.98; this.vy *= 0.98;
+                this.life -= 0.015;
+            }
+            draw() {
+                ctx.save(); ctx.globalAlpha = this.life; ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10; ctx.shadowColor = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fill(); ctx.restore();
+            }
+        }
+
+        class Firework {
+            constructor() {
+                this.x = Math.random() * canvas.width; this.y = canvas.height;
+                this.targetY = Math.random() * canvas.height * 0.4 + canvas.height * 0.1;
+                this.color = dopColors[Math.floor(Math.random() * dopColors.length)];
+                this.speed = Math.random() * 3 + 7;
+            }
+            update() {
+                this.y -= this.speed; this.speed *= 0.99;
+                if (this.speed < 2 || this.y <= this.targetY) {
+                    for (let i = 0; i < 40; i++) particles.push(new Particle(this.x, this.y, this.color));
+                    return true;
+                }
+                return false;
+            }
+            draw() {
+                ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, 2, 0, Math.PI*2); ctx.fill();
+            }
+        }
+
+        function createText() {
+            const txt = "张彤瑶生日快乐";
+            ctx.font = "bold 80px sans-serif";
+            const w = ctx.measureText(txt).width;
+            const off = document.createElement('canvas');
+            off.width = canvas.width; off.height = canvas.height;
+            const octx = off.getContext('2d');
+            octx.font = ctx.font; octx.fillStyle = "white"; octx.textAlign = "center"; octx.textBaseline = "middle";
+            octx.fillText(txt, canvas.width/2, canvas.height/2);
+            const data = octx.getImageData(0, 0, canvas.width, canvas.height).data;
+            for (let y = 0; y < canvas.height; y += 6) {
+                for (let x = 0; x < canvas.width; x += 6) {
+                    if (data[(y * canvas.width + x) * 4 + 3] > 128) {
+                        textParticles.push({
+                            tx: x, ty: y, x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+                            c: dopColors[Math.floor(Math.random()*dopColors.length)], a: 0
+                        });
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            if (document.getElementById('fireworks-overlay').style.display === 'none') return;
+            ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+            if (phase === 'random') {
+                if (Math.random() < 0.06) fireworks.push(new Firework());
+                if (++timer > 150) { phase = 'text'; createText(); }
+            }
+            fireworks = fireworks.filter(f => { if (f.update()) return false; f.draw(); return true; });
+            particles = particles.filter(p => { p.update(); p.draw(); return p.life > 0; });
+            textParticles.forEach(p => {
+                p.x += (p.tx - p.x) * 0.08; p.y += (p.ty - p.y) * 0.08; p.a = Math.min(p.a + 0.02, 1);
+                ctx.save(); ctx.globalAlpha = p.a; ctx.fillStyle = p.c; ctx.shadowBlur = 5; ctx.shadowColor = p.c;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI*2); ctx.fill(); ctx.restore();
+            });
+            requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
